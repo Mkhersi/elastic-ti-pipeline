@@ -5,21 +5,21 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=true
-      - ELASTIC_PASSWORD=changeme123          # elastic user password (for your scripts / curl)
-      - KIBANA_SYSTEM_PASSWORD=kibanapass123  # NEW: password for kibana_system
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
     ports:
       - "9200:9200"
     networks:
       - elastic
+    volumes:
+      - esdata01:/usr/share/elasticsearch/data
 
   kibana:
     image: docker.elastic.co/kibana/kibana:8.15.0
     container_name: kib01
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=kibana_system     # CHANGED
-      - ELASTICSEARCH_PASSWORD=kibanapass123     # CHANGED - must match KIBANA_SYSTEM_PASSWORD above
-      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=this_is_a_very_long_and_secure_kibana_key_123!
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=${KIBANA_SYSTEM_PASSWORD}
     ports:
       - "5601:5601"
     networks:
@@ -27,8 +27,9 @@ services:
     depends_on:
       - elasticsearch
 
-
 networks:
   elastic:
     driver: bridge
 
+volumes:
+  esdata01:
